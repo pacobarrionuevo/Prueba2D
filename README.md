@@ -1,3 +1,124 @@
+# Clase 3/12/2026 LEVEL MANAGEMENT
+<img width="1895" height="941" alt="image" src="https://github.com/user-attachments/assets/07f655a5-8770-43f2-a5c2-3a48af884fe5" />
+<img width="1910" height="911" alt="image" src="https://github.com/user-attachments/assets/5a5048cf-c004-4ff0-8e9f-0017aba6531b" />
+
+---
+## Estructura de escenas y carpetas
+
+En el proyecto se organizan las escenas dentro de `Assets/Scenes` y los scripts en `Assets/Scripts` (por ejemplo, en una subcarpeta `LevelManagement`)[cite: 1, 2].
+
+* **Escenas en `Assets/Scenes`:**
+  * `MainMenu`: pantalla inicial con el botón **EMPEZAR** para pasar a la selección de niveles[cite: 1].
+  * `LevelSelection`: pantalla intermedia con los botones **LEVEL 1**, **LEVEL 2** y **LEVEL 3**[cite: 2].
+  * `Level1` (renombrada desde `SampleScene`): escena de juego principal[cite: 1, 2].
+* **Objetos típicos en las escenas de menú (`MainMenu` y `LevelSelection`):**
+  * `Main Camera`
+  * `Canvas` (con los `Button` correspondientes y su texto `TextMeshPro` hijo)
+  * `EventSystem` (necesario para que los botones detecten clics)[cite: 1, 2]
+
+> **Nota sobre `PlayerController`:** Si el jugador tiene `DontDestroyOnLoad(gameObject)`, evita colocarlo en las escenas de menú (`MainMenu` y `LevelSelection`) para no arrastrar un `Player` activo antes de entrar a un nivel.
+
+---
+
+## Scripts de gestión de escenas (`SceneManager`)
+
+Para cambiar de escena por código se importa `UnityEngine.SceneManagement` y se llama a `SceneManager.LoadScene(...)`[cite: 3, 4].
+
+### 1. `MainMenuUI.cs` (Escena `MainMenu`)
+Gestiona el salto desde el menú principal hacia `LevelSelection`[cite: 1, 3].
+
+```csharp
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class MainMenuUI : MonoBehaviour
+{
+    private string levelSelectionStringName = "LevelSelection";
+
+    public void GoToLevelSelection()
+    {
+        SceneManager.LoadScene(levelSelectionStringName);
+    }
+}
+```
+
+### 2. `LevelSelectionUI.cs` (Escena `LevelSelection`)
+Gestiona la carga de cada nivel desde los tres botones de selección[cite: 2, 4].
+
+```csharp
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class LevelSelectionUI : MonoBehaviour
+{
+    private string level1 = "Level1";
+    private string level2 = "Level2";
+    private string level3 = "Level3";
+
+    public void GoToLevel1()
+    {
+        SceneManager.LoadScene(level1);
+    }
+
+    public void GoToLevel2()
+    {
+        SceneManager.LoadScene(level2);
+    }
+
+    public void GoToLevel3()
+    {
+        SceneManager.LoadScene(level3);
+    }
+}
+```
+
+*(Consejo: si quieres cambiar el nombre de la escena directamente desde el Inspector de Unity sin tocar el código, puedes marcar los campos `string` con `[SerializeField]`.)*
+
+---
+
+## Paso clave 1: Añadir las escenas en Build Settings
+
+Si una escena no está incluida en la lista de escenas de compilación, `SceneManager.LoadScene(...)` no podrá cargarla correctamente.
+
+1. Abre **File > Build Settings...** (o **Build Profiles** en versiones recientes de Unity).
+2. Asegúrate de tener guardadas las escenas (`MainMenu`, `LevelSelection` y `Level1`)[cite: 1, 2].
+3. Arrastra las escenas desde la carpeta `Assets/Scenes` (en la ventana **Project**) hasta la lista **Scenes In Build** dentro de **Build Settings**[cite: 1, 2].
+4. Verifica que los nombres escritos en los scripts (`"LevelSelection"`, `"Level1"`, `"Level2"`, `"Level3"`) coincidan exactamente (mayúsculas y minúsculas) con los nombres de los archivos de escena[cite: 2, 3, 4].
+
+---
+
+## Paso clave 2: Configurar el evento `On Click ()` en los botones
+
+Para que al pulsar un botón en pantalla se ejecute el método del script:
+
+### En la escena `MainMenu` (botón **EMPEZAR**)
+1. Crea un objeto vacío en la jerarquía (por ejemplo `MenuUI` o `LevelManager`) y asígnale el componente `MainMenuUI`[cite: 1, 3].
+2. Selecciona el botón **EMPEZAR** dentro de `Canvas` y ve al componente **Button (Script)** en el **Inspector**[cite: 1].
+3. En la sección **On Click ()**, haz clic en el botón **`+`** para añadir una entrada.
+4. Arrastra el objeto que tiene `MainMenuUI` al campo **Object** (donde pone *None (Object)*).
+5. En el desplegable de funciones (a la derecha), selecciona **`MainMenuUI > GoToLevelSelection ()`**[cite: 3].
+
+### En la escena `LevelSelection` (botones **LEVEL 1**, **LEVEL 2** y **LEVEL 3**)
+1. Crea un objeto vacío en la jerarquía (por ejemplo `LevelSelectionUI`) y asígnale el script `LevelSelectionUI`[cite: 2, 4].
+2. Selecciona el botón **Level1** y, en su componente **Button > On Click ()**, pulsa **`+`**, arrastra el objeto con `LevelSelectionUI` y elige **`LevelSelectionUI > GoToLevel1 ()`**[cite: 2, 4].
+3. Repite el mismo proceso en el botón **Level2** seleccionando **`GoToLevel2 ()`**[cite: 2, 4].
+4. Repite el mismo proceso en el botón **Level3** seleccionando **`GoToLevel3 ()`**[cite: 2, 4].
+
+---
+
+## Comprobación rápida antes de dar Play
+
+* Existe un **EventSystem** activo en la escena del menú (`MainMenu` y `LevelSelection`)[cite: 1, 2].
+* Ningún elemento UI bloquea el raycast del botón encima de él.
+* Todas las escenas están añadidas en **Build Settings** y los nombres coinciden con los de los scripts[cite: 2, 3, 4].
+* Los métodos enlazados en **On Click ()** son `public void` y no tienen parámetros extra que impidan verlos en el desplegable[cite: 3, 4].
+---
+---
+---
+---
+---
+---
+---
 # Cómo clonar un repositorio de GitHub usando GitHub Desktop
 
 Clonar un repositorio significa descargar una copia completa de ese proyecto desde GitHub a tu ordenador para poder trabajar en él localmente. 
