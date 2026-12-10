@@ -1,7 +1,4 @@
 ---
-
-<img width="981" height="783" alt="image" src="https://github.com/user-attachments/assets/7d482598-8ac8-4487-a650-51d0579d2121" />
-
 ```
 using UnityEngine;
 
