@@ -1,3 +1,86 @@
+---
+
+<img width="981" height="783" alt="image" src="https://github.com/user-attachments/assets/7d482598-8ac8-4487-a650-51d0579d2121" />
+
+```
+using UnityEngine;
+
+public class Enemy : Character
+{
+    [Header("Movimiento")]
+    [SerializeField] private float speed = 3.5f;
+    [SerializeField] private bool startFacingRight = true;
+    [SerializeField] private Rigidbody2D rb;
+
+    [Header("Daño al Player")]
+    [SerializeField, Min(0f)] private float contactDamage = 20f;
+    [SerializeField] private float damageCooldown = 1f;
+
+    private bool isFacingRight;
+    private float nextDamageTime;
+
+    private new void Awake()
+    {
+        base.Awake();
+        isFacingRight = startFacingRight;
+        SyncScaleDirection();
+    }
+
+    private void FixedUpdate()
+    {
+        if (IsDead || rb == null) return;
+
+        float direction = isFacingRight ? 1f : -1f;
+        rb.velocity = new Vector2(direction * speed, rb.velocity.y);
+    }
+
+    public void SetDirection(bool faceRight)
+    {
+        isFacingRight = faceRight;
+        SyncScaleDirection();
+    }
+
+    private void SyncScaleDirection()
+    {
+        Vector3 ls = transform.localScale;
+        ls.x = Mathf.Abs(ls.x) * (isFacingRight ? 1f : -1f);
+        transform.localScale = ls;
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        TryDamagePlayer(collision.collider);
+    }
+
+    private void OnTriggerStay2D(Collider2D collision)
+    {
+        TryDamagePlayer(collision);
+    }
+
+    private void TryDamagePlayer(Collider2D targetCollider)
+    {
+        if (IsDead || Time.time < nextDamageTime) return;
+
+        if (targetCollider.CompareTag("Player"))
+        {
+            Character playerCharacter = targetCollider.GetComponentInParent<Character>();
+            if (playerCharacter != null && !playerCharacter.IsDead)
+            {
+                playerCharacter.TakeDamage(contactDamage);
+                nextDamageTime = Time.time + damageCooldown;
+            }
+        }
+    }
+
+    protected override void Die()
+    {
+        rb.velocity = Vector2.zero;
+        gameObject.SetActive(false);
+    }
+}
+```
+
+---
 # Clase 3/12/2026 LEVEL MANAGEMENT
 <img width="1895" height="941" alt="image" src="https://github.com/user-attachments/assets/07f655a5-8770-43f2-a5c2-3a48af884fe5" />
 <img width="1910" height="911" alt="image" src="https://github.com/user-attachments/assets/5a5048cf-c004-4ff0-8e9f-0017aba6531b" />
