@@ -1,5 +1,67 @@
 ---
 ```
+local enemigo = script.Parent
+local humanoide = enemigo:WaitForChild("Humanoid")
+local raiz = enemigo:WaitForChild("HumanoidRootPart")
+
+-- Daño al tocar a un jugador (puedes cambiar 25 por otro número o poner humanoideJugador.Health = 0)
+for _, parte in ipairs(enemigo:GetDescendants()) do
+	if parte:IsA("BasePart") then
+		parte.Touched:Connect(function(hit)
+			local personaje = hit.Parent
+			if personaje and personaje ~= enemigo then
+				local humanoideJugador = personaje:FindFirstChild("Humanoid")
+				if humanoideJugador and humanoideJugador.Health > 0 then
+					humanoideJugador.Health -= 25
+					task.wait(0.5) -- Pequeña pausa para que no le quite vida 20 veces en un segundo
+				end
+			end
+		end)
+	end
+end
+
+-- Función para buscar al personaje más cercano
+local function buscarObjetivo()
+	local masCerca = nil
+	local menorDistancia = math.huge
+
+	for _, objeto in ipairs(workspace:GetChildren()) do
+		local hum = objeto:FindFirstChild("Humanoid")
+		local hrp = objeto:FindFirstChild("HumanoidRootPart")
+		if objeto ~= enemigo and hum and hrp and hum.Health > 0 then
+			local distancia = (hrp.Position - raiz.Position).Magnitude
+			if distancia < menorDistancia then
+				menorDistancia = distancia
+				masCerca = hrp
+			end
+		end
+	end
+
+	return masCerca
+end
+
+-- Bucle principal: 1 minuto quieto, 1 minuto persiguiendo
+while true do
+	-- 1 minuto sin moverse
+	humanoide:MoveTo(raiz.Position)
+	task.wait(5)
+
+	-- 1 minuto buscando y persiguiendo
+	local tiempoFin = os.clock() + 60
+	while os.clock() < tiempoFin do
+		local objetivo = buscarObjetivo()
+		if objetivo then
+			humanoide:MoveTo(objetivo.Position)
+		end
+		task.wait(0.3)
+	end
+end
+```
+
+
+---
+---
+```
 using UnityEngine;
 
 public class Enemy : Character
